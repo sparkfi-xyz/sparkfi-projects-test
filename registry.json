@@ -54,8 +54,9 @@
   "applications": [
     {
       "issue": 7,
-      "status": "Submitted",
-      "symbol": "ZZDIRECT"
+      "status": "Approved",
+      "symbol": "ZZDIRECT",
+      "pr": 8
     },
     {
       "issue": 5,
