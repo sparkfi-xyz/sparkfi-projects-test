@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "e76e794543992d9236cbd15d89c99b10f908e0b2",
+  "revision": "6dc90382003de11af817340e8816cd3532fe1e58",
   "projects": [
     {
       "name": "SparkFi Beacon · Test Only",
@@ -51,6 +51,22 @@
       }
     },
     {
+      "name": "SparkFi Proof · Test Only",
+      "symbol": "ZZPROOF",
+      "description": "仅在 Testnet 验收原钱包二次签名、人工审核和目录同步，不发起交易。",
+      "website": "",
+      "risk": "测试数据，无真实资产，不发行代币。",
+      "network": "Testnet",
+      "launchDate": "",
+      "category": "Infrastructure",
+      "logo": "",
+      "whitepaper": "",
+      "source": {
+        "issue": 11,
+        "sha256": "5fcd7fb4923f37ca7a83702b21008814a949896f6e99fba4651f9dcc80b260cf"
+      }
+    },
+    {
       "name": "SparkFi Pulse · Test Only",
       "symbol": "ZZPULSE",
       "description": "仅在 Testnet 验收站内即时申请、补件、审核与目录展示，无真实资产。",
@@ -86,8 +102,8 @@
   "applications": [
     {
       "issue": 11,
-      "status": "Approved",
-      "symbol": "ZZPROOF"
+      "symbol": "ZZPROOF",
+      "status": "Registered"
     },
     {
       "issue": 9,
