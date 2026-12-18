@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "6dc90382003de11af817340e8816cd3532fe1e58",
+  "revision": "05bb5ec57f17f7f6b3f80e909085060d247d8d11",
   "projects": [
     {
       "name": "SparkFi Beacon · Test Only",
@@ -97,14 +97,29 @@
         "issue": 5,
         "sha256": "17767bde07a561893a10ce1f38e65f8c53b089141780ec5a9d3ca62a1494d961"
       }
+    },
+    {
+      "name": "SparkFi UniSat · Test Only",
+      "symbol": "ZZUNISAT",
+      "description": "仅在 SparkFi 测试站验收 UniSat 钱包连接、签名申请、补件和审核入库。补件由原钱包再次签署消息，验证申请人仍控制同一钱包。全程不发起链上交易，不转移资产。",
+      "website": "",
+      "risk": "测试数据，不发行资产，不募集资金，不发起交易。",
+      "network": "Testnet",
+      "launchDate": "",
+      "category": "DeFi",
+      "logo": "",
+      "whitepaper": "",
+      "source": {
+        "issue": 13,
+        "sha256": "ef4422ab7e08e5801138792fc3c5c0a7a6550d13d4f2b6c0d6ed27790b4f5cab"
+      }
     }
   ],
   "applications": [
     {
       "issue": 13,
-      "status": "Approved",
       "symbol": "ZZUNISAT",
-      "pr": 14
+      "status": "Registered"
     },
     {
       "issue": 11,
