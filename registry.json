@@ -39,7 +39,8 @@
     {
       "issue": 5,
       "status": "Approved",
-      "symbol": "ZZRELAY"
+      "symbol": "ZZRELAY",
+      "pr": 6
     },
     {
       "issue": 3,
