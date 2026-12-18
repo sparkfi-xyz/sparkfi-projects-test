@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { setTimeout as delay } from 'node:timers/promises'
 import { projectFields } from './fields.mjs'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 
@@ -183,11 +184,23 @@ if (mode === 'setup') {
         mutate('updateProjectV2ItemFieldValue', { ...input, value: val })
       }
     }
-    const result = read(itemId)
-    for (const [key, value] of Object.entries(expected)) {
-      if (value !== undefined && (result[key] ?? null) !== value)
-        throw new Error('Readback mismatch for ' + key)
+  }
+  // GitHub can set Closed or Reviewing asynchronously after add, close or link.
+  // Read back after those rules settle. Never retry writes to reviewer-owned fields.
+  async function reconcile(itemId, expected, current) {
+    for (const wait of [2000, 4000, 8000]) {
+      apply(itemId, expected, current)
+      await delay(wait)
+      current = read(itemId)
+      const mismatch = Object.keys(expected).filter(
+        (key) => expected[key] !== undefined && (current[key] ?? null) !== expected[key],
+      )
+      if (!mismatch.length) return
+      if (mismatch.some((key) => key !== 'Status'))
+        throw new Error('Readback mismatch for ' + mismatch.join(', '))
+      expected = { Status: expected.Status }
     }
+    throw new Error('Status did not settle after three checks')
   }
   const records = existsSync('projects')
     ? readdirSync('projects')
@@ -218,7 +231,7 @@ if (mode === 'setup') {
     const { item } = mutate('addProjectV2ItemById', { projectId, contentId: issue.node_id }, 'item{id}')
     const current = read(item.id)
     const expected = projectFields(issue, record, events, editedAt, current)
-    apply(item.id, expected, current)
+    await reconcile(item.id, expected, current)
     console.log('Verified application #' + number + ' by reading back synchronized fields')
   }
 }

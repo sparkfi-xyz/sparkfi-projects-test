@@ -3,6 +3,10 @@ on:
   push:
     branches: [main]
     paths: ['projects/*.json', 'scripts/board.mjs', 'scripts/fields.mjs', '.github/workflows/intake.yml']
+  workflow_run:
+    workflows: [Review SparkFi project]
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '21 2 * * *'
   issues:
@@ -21,7 +25,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   intake:
-    if: github.repository == 'sparkfi-xyz/sparkfi-projects-test' && github.ref == 'refs/heads/main' && (github.event_name != 'issues' || startsWith(github.event.issue.title, '[Project]'))
+    if: (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && github.repository == 'sparkfi-xyz/sparkfi-projects-test' && github.ref == 'refs/heads/main' && (github.event_name != 'issues' || startsWith(github.event.issue.title, '[Project]'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
