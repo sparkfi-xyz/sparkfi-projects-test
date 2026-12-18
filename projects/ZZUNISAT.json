@@ -1,0 +1,16 @@
+{
+  "name": "SparkFi UniSat · Test Only",
+  "symbol": "ZZUNISAT",
+  "description": "仅在 SparkFi 测试站验收 UniSat 钱包连接、签名申请、补件和审核入库。补件由原钱包再次签署消息，验证申请人仍控制同一钱包。全程不发起链上交易，不转移资产。",
+  "website": "",
+  "risk": "测试数据，不发行资产，不募集资金，不发起交易。",
+  "network": "Testnet",
+  "launchDate": "",
+  "category": "DeFi",
+  "logo": "",
+  "whitepaper": "",
+  "source": {
+    "issue": 13,
+    "sha256": "ef4422ab7e08e5801138792fc3c5c0a7a6550d13d4f2b6c0d6ed27790b4f5cab"
+  }
+}
