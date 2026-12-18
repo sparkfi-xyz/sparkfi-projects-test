@@ -118,8 +118,9 @@
   "applications": [
     {
       "issue": 15,
-      "status": "Submitted",
-      "symbol": "ZZSFI"
+      "status": "Approved",
+      "symbol": "ZZSFI",
+      "pr": 16
     },
     {
       "issue": 13,
