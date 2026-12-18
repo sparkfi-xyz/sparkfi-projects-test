@@ -2,5 +2,11 @@
   "schema": 1,
   "revision": "57f8b745be8f22b57a56c7a1b47b7f0681d9a765",
   "projects": [],
-  "applications": []
+  "applications": [
+    {
+      "issue": 1,
+      "status": "Submitted",
+      "symbol": "ZZBEACON"
+    }
+  ]
 }
