@@ -1,0 +1,46 @@
+name: Publish public registry
+on:
+  push:
+    branches: [main]
+  issues:
+    types: [opened, edited, reopened, assigned, unassigned, labeled, unlabeled, closed, deleted, transferred]
+  workflow_run:
+    workflows: [Review SparkFi project]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '37 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+concurrency:
+  group: publish-public-registry
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+      - run: node --test scripts/*.test.mjs
+      - name: Publish only validated public fields
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/index.mjs > "$RUNNER_TEMP/registry.json"
+          blob=$(git hash-object -w "$RUNNER_TEMP/registry.json")
+          tree=$(printf '100644 blob %s\tregistry.json\n' "$blob" | git mktree)
+          args=()
+          if git ls-remote --exit-code origin refs/heads/registry >/dev/null; then
+            git fetch --no-tags origin refs/heads/registry
+            if [[ "$(git rev-parse FETCH_HEAD^{tree})" == "$tree" ]]; then exit 0; fi
+            args=(-p FETCH_HEAD)
+          fi
+          sha=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" "${args[@]}" -m "Publish registry from $(git rev-parse --short HEAD)")
+          git push origin "$sha:refs/heads/registry"

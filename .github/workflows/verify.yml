@@ -1,0 +1,37 @@
+name: Verify application snapshot
+on:
+  # The review workflow verifies the opening snapshot directly. Recheck later revisions.
+  pull_request:
+    types: [synchronize, reopened, ready_for_review]
+    branches: [main]
+    paths: ['projects/**']
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Open registry pull request number
+        required: true
+        type: string
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
+          if [[ -z "$HEAD_SHA" ]]; then
+            HEAD_SHA=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha)
+          fi
+          node scripts/verify.mjs "$PR" "$HEAD_SHA"

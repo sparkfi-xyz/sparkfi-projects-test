@@ -1,0 +1,70 @@
+name: Review SparkFi project
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Open project application issue number
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sparkfi-registry-review-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.label.name == 'approved' && startsWith(github.event.issue.title, '[Project]')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: node --test scripts/registry.test.mjs
+      - name: Validate the issue and propose its public metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number || inputs.issue }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ISSUE" =~ ^[1-9][0-9]{0,9}$ ]] || exit 1
+          if [[ "$GITHUB_EVENT_NAME" == issues ]]; then
+            level=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$GITHUB_ACTOR/permission" --jq .permission)
+            [[ "$level" == admin || "$level" == write || "$level" == maintain ]]
+          fi
+          symbol=$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" | node scripts/registry.mjs)
+          [[ "$symbol" =~ ^[A-Z][A-Z0-9]{1,9}$ ]] || exit 1
+          file="projects/$symbol.json"
+          version=$(sha256sum "$file" | cut -c1-16)
+          branch="review/issue-$ISSUE-$version"
+          git switch -c "$branch"
+          git add -- "$file"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Review $symbol from issue #$ISSUE"
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
+            git fetch --no-tags origin "refs/heads/$branch"
+            head_sha=$(git rev-parse FETCH_HEAD)
+            git diff --quiet HEAD FETCH_HEAD -- "$file"
+            test "$(git diff --name-only origin/main...FETCH_HEAD)" = "$file"
+          else
+            head_sha=$(git rev-parse HEAD)
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          echo "[Review diff and open PR](https://github.com/$GITHUB_REPOSITORY/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
+          existing=$(gh pr list --base main --head "$branch" --json url --jq '.[0].url // empty')
+          if [[ -n "$existing" ]]; then
+            url=$existing
+          else
+            url=$(gh pr create --base main --head "$branch" --title "Register $symbol (issue #$ISSUE)" \
+              --body "Review the public snapshot and verify project ownership before merging. Closes #$ISSUE")
+          fi
+          echo "$url" >> "$GITHUB_STEP_SUMMARY"
+          git restore --source=origin/main --worktree -- "$file"
+          node scripts/verify.mjs "${url##*/}" "$head_sha"

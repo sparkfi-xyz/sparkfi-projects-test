@@ -1,0 +1,17 @@
+name: Initialize test review labels
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/labels.yml]
+permissions:
+  issues: write
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for label in approved changes-requested rejected; do
+            gh label create "$label" -R "$GITHUB_REPOSITORY" --description "Test registry review only" --force
+          done

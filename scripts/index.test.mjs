@@ -1,0 +1,40 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { generate } from './index.mjs'
+const p = {
+  symbol: 'ST',
+  name: 'Sample',
+  description: 'Sample',
+  website: '',
+  risk: 'Example',
+  source: { issue: 1, sha256: 'f'.repeat(64) },
+}
+const issue = {
+  number: 1,
+  title: '[Project] ST',
+  state: 'open',
+  assignees: [],
+  labels: [],
+  events: [],
+  created_at: '2026-01-01',
+  body: 'private text',
+}
+test('only merged records grant registration, untrusted text is omitted', () => {
+  const pending = generate({}, [issue], [], 'a')
+  assert.equal(pending.projects.length, 0)
+  assert.equal(pending.applications[0].status, 'Changes Requested')
+  assert.ok(!JSON.stringify(pending).includes(issue.body))
+  const approved = generate({ 'ST.json': p }, [{ ...issue, state: 'closed' }], [], 'a')
+  assert.equal(approved.applications[0].status, 'Registered')
+  assert.deepEqual(approved.projects, [p])
+})
+test('invalid links, extra fields, mismatched paths and duplicate sources block publication', () => {
+  for (const data of [
+    { website: 'javascript:alert(1)' },
+    { symbol: 'OTHER' },
+    { contact: 'x' },
+    { source: { ...p.source, email: 'x' } },
+  ])
+    assert.throws(() => generate({ 'ST.json': { ...p, ...data } }, [], [], 'a'))
+  assert.throws(() => generate({ 'ST.json': p, 'XY.json': { ...p, symbol: 'XY' } }, [], [], 'a'))
+})

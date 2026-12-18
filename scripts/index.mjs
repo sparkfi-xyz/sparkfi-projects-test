@@ -1,0 +1,124 @@
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync, readdirSync, lstatSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import { projectFields } from './fields.mjs'
+
+const repo = 'sparkfi-xyz/sparkfi-projects-test'
+const positive = (n) => Number.isSafeInteger(n) && n > 0
+const lengths = {
+  name: 80,
+  symbol: 10,
+  description: 500,
+  risk: 500,
+  website: 200,
+  category: 32,
+  logo: 200,
+  whitepaper: 200,
+  network: 12,
+  launchDate: 10,
+}
+function validate(p, file) {
+  const invalid = () => {
+    throw new Error('Invalid public record: ' + file)
+  }
+  if (
+    !p ||
+    !Object.hasOwn(p, 'source') ||
+    !positive(p.source?.issue) ||
+    !/^[a-f0-9]{64}$/.test(p.source.sha256) ||
+    Object.keys(p.source).length !== 2
+  )
+    invalid()
+  if (!/^[A-Z][A-Z0-9]{1,9}$/.test(p.symbol) || file !== p.symbol + '.json') invalid()
+  for (const key of ['name', 'description', 'risk']) if (!p[key]?.trim()) invalid()
+  for (const [key, value] of Object.entries(p)) {
+    if (key === 'source') continue
+    if (
+      !Object.hasOwn(lengths, key) ||
+      typeof value !== 'string' ||
+      value.length > lengths[key] ||
+      /[\u0000-\u0009\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(value)
+    )
+      invalid()
+    if (value && ['website', 'logo', 'whitepaper'].includes(key)) {
+      const url = new URL(value)
+      if (url.protocol !== 'https:' || url.password || url.username || /\s/.test(value)) invalid()
+    }
+  }
+  if (p.network && !['Testnet', 'Mainnet'].includes(p.network)) invalid()
+  if (p.launchDate && new Date(p.launchDate).toISOString().slice(0, 10) !== p.launchDate) invalid()
+}
+export function generate(files, issues, prs, revision) {
+  const byId = new Map()
+  const projects = Object.keys(files)
+    .sort()
+    .map((file) => {
+      const p = files[file]
+      validate(p, file)
+      if (byId.has(p.source.issue)) throw new Error('Duplicate issue')
+      byId.set(p.source.issue, p)
+      return p
+    })
+  const reviews = new Map()
+  for (const pr of prs) {
+    const match = /^review\/issue-([1-9]\d*)-[a-f0-9]{16}$/.exec(pr.head.ref)
+    if (
+      match &&
+      pr.head.repo?.full_name === repo &&
+      pr.base.ref === 'main' &&
+      positive(pr.number) &&
+      pr.user.login === 'github-actions[bot]' &&
+      !reviews.has(+match[1])
+    )
+      reviews.set(+match[1], pr.number)
+  }
+  const applications = issues
+    .filter((i) => i.title.startsWith('[Project]') && !byId.has(i.number))
+    .map((i) => {
+      const status = projectFields(i, null, i.events, i.editedAt).Status
+      const symbol = /^\[Project\] ([A-Z][A-Z0-9]{1,9})$/.exec(i.title.trim())?.[1]
+      return {
+        issue: i.number,
+        status,
+        symbol,
+        pr: status === 'Approved' ? reviews.get(i.number) : undefined,
+      }
+    })
+  for (const [issue, p] of byId) applications.push({ issue, symbol: p.symbol, status: 'Registered' })
+  return { schema: 1, revision, projects, applications: applications.sort((a, b) => b.issue - a.issue) }
+}
+const gh = (...args) =>
+  JSON.parse(execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }))
+function applications() {
+  const query = `query($endCursor:String){repository(owner:"sparkfi-xyz",name:"sparkfi-projects-test"){
+    issues(first:50,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{number title body state createdAt lastEditedAt
+    labels(first:100){nodes{name}} assignees(first:1){nodes{login}}
+    timelineItems(last:50,itemTypes:[LABELED_EVENT]){nodes{...on LabeledEvent{createdAt label{name}}}}
+  }}}}`
+  return gh('api', 'graphql', '--paginate', '--slurp', '-f', 'query=' + query)
+    .flatMap((page) => page.data.repository.issues.nodes)
+    .map((i) => ({
+      ...i,
+      state: i.state.toLowerCase(),
+      created_at: i.createdAt,
+      editedAt: i.lastEditedAt,
+      labels: i.labels.nodes,
+      assignees: i.assignees.nodes,
+      events: i.timelineItems.nodes
+        .filter((e) => e?.label)
+        .map((e) => ({ event: 'labeled', label: e.label, created_at: e.createdAt })),
+    }))
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const files = {}
+  if (existsSync('projects')) {
+    if (!lstatSync('projects').isDirectory()) throw new Error('Invalid directory')
+    for (const f of readdirSync('projects').filter((f) => f.endsWith('.json'))) {
+      if (!lstatSync('projects/' + f).isFile()) throw new Error('Unexpected link')
+      files[f] = JSON.parse(readFileSync('projects/' + f))
+    }
+  }
+  const prs = gh('api', '--paginate', '--slurp', 'repos/' + repo + '/pulls?state=open&per_page=100').flat()
+  const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  console.log(JSON.stringify(generate(files, applications(), prs, revision), null, 2))
+}

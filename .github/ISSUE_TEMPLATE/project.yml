@@ -1,0 +1,81 @@
+name: SparkFi project application / 项目申请
+description: Submit public project details for review / 提交公开项目资料
+title: '[Project] '
+body:
+- type: markdown
+  attributes:
+    value: '**公开申请 / Public application** — 标题填写 `[Project] ABC`，ABC 换成实际代币代码。Use your symbol in the title. 请勿填写个人联系方式、密钥或收款资料。Do not include private contacts, keys or payment details.'
+- type: input
+  id: name
+  attributes:
+    label: Project name / 项目名称
+    description: 1–80 characters
+  validations:
+    required: true
+- type: input
+  id: symbol
+  attributes:
+    label: Symbol / 代币代码
+    description: 2–10 uppercase letters or digits, starting with a letter
+  validations:
+    required: true
+- type: dropdown
+  id: category
+  attributes:
+    label: Category / 类别
+    options:
+    - DeFi
+    - Infrastructure
+    - AI
+    - Gaming
+    - Social
+    - NFT
+    - Other
+  validations:
+    required: true
+- type: textarea
+  id: description
+  attributes:
+    label: Description / 项目介绍
+    description: 1–500 characters
+  validations:
+    required: true
+- type: input
+  id: website
+  attributes:
+    label: Website / 官网
+    placeholder: https://example.org
+- type: input
+  id: logo
+  attributes:
+    label: Logo URL / 标志链接
+    placeholder: https://example.org
+- type: input
+  id: whitepaper
+  attributes:
+    label: Whitepaper / 白皮书
+    placeholder: https://example.org
+- type: dropdown
+  id: network
+  attributes:
+    label: Network / 目标网络
+    options: [Undecided, Testnet, Mainnet]
+- type: input
+  id: launch-date
+  attributes:
+    label: Launch date / 计划上线日期
+    placeholder: YYYY-MM-DD
+- type: textarea
+  id: risk
+  attributes:
+    label: Risks / 风险披露
+    description: 1–500 characters
+  validations:
+    required: true
+- type: checkboxes
+  id: consent
+  attributes:
+    label: Confirmation / 确认
+    options:
+    - label: I confirm accuracy and consent to publication / 确认资料真实并同意公开
+      required: true
