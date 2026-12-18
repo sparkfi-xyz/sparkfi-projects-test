@@ -63,17 +63,26 @@ async function receive(row) {
   await service({ op: 'ack', id: row.id, version: row.version, issue: issue.number })
   console.log('Verified Studio submission #' + issue.number + ' v' + row.version)
 }
-if (env.ISSUE) {
-  assert(/^[1-9]\d*$/.test(env.ISSUE))
-  const i = await api('/' + env.ISSUE)
+async function refreshFeedback(i) {
   assert(bot(i))
-  const comments = await api('/' + i.number + '/comments?per_page=100')
-  const feedback = comments
-    .filter(
-      (c) =>
-        ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(c.author_association) && c.body.startsWith('Studio:'),
-    )
-    .at(-1)
+  let feedback
+  // Association badges can show "CONTRIBUTOR" for organization admins.
+  // Only accept explicit comments from reviewers with current write access.
+  if (editable(i) || label(i, 'rejected')) {
+    const comments = await api('/' + i.number + '/comments?per_page=100')
+    for (const comment of comments.reverse()) {
+      if (!comment.body.startsWith('Studio:') || comment.user?.type !== 'User') continue
+      const login = encodeURIComponent(comment.user.login)
+      const access = await request(
+        'https://api.github.com/repos/' + repo + '/collaborators/' + login + '/permission',
+        env.GH_TOKEN,
+      )
+      if (['admin', 'maintain', 'write'].includes(access.permission)) {
+        feedback = comment
+        break
+      }
+    }
+  }
   await service({
     op: 'feedback',
     issue: i.number,
@@ -81,6 +90,10 @@ if (env.ISSUE) {
     editable: editable(i),
     hash: hash(i.body),
   })
+}
+if (env.ISSUE) {
+  assert(/^[1-9]\d*$/.test(env.ISSUE))
+  await refreshFeedback(await api('/' + env.ISSUE))
 } else {
   const list = await service({ op: 'list' })
   let failed = false
@@ -97,4 +110,9 @@ if (env.ISSUE) {
   }
   if (list.length) appendFileSync(env.GITHUB_OUTPUT, 'changed=true\n')
   if (failed) process.exitCode = 1
+  if (env.GITHUB_EVENT_NAME !== 'schedule') {
+    for (const i of await api('?state=open&labels=changes-requested&per_page=100')) {
+      if (bot(i)) await refreshFeedback(i)
+    }
+  }
 }
