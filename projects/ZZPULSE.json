@@ -1,0 +1,16 @@
+{
+  "name": "SparkFi Pulse · Test Only",
+  "symbol": "ZZPULSE",
+  "description": "仅在 Testnet 验收站内即时申请、补件、审核与目录展示，无真实资产。",
+  "website": "",
+  "risk": "仅用于审核流程验收，不发行资产，不涉及资金。",
+  "network": "Testnet",
+  "launchDate": "",
+  "category": "DeFi",
+  "logo": "",
+  "whitepaper": "",
+  "source": {
+    "issue": 9,
+    "sha256": "4daf57ade3908a0b66d0e96a056f823c03c6b05cee27fa1881589522507ad2c8"
+  }
+}
