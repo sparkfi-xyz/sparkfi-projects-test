@@ -71,7 +71,8 @@
     {
       "issue": 9,
       "status": "Approved",
-      "symbol": "ZZPULSE"
+      "symbol": "ZZPULSE",
+      "pr": 10
     },
     {
       "issue": 7,
