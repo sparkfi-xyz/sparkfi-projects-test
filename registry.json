@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "845c36766cb61f55f2ecf7bf7af05c3306954c91",
+  "revision": "d91e282cac3ecd6416ada2b5066bfd37923a1aa1",
   "projects": [
     {
       "name": "SparkFi Beacon · Test Only",
@@ -17,14 +17,29 @@
         "issue": 1,
         "sha256": "f5719e57d34a6e790aca4eec21c5d8a3558ec5020d72e32c2af425f9611ba349"
       }
+    },
+    {
+      "name": "SparkFi Compass · Board Test",
+      "symbol": "ZZCOMPASS",
+      "description": "测试看板专用，验证公开申请、状态同步和人工审核。",
+      "website": "",
+      "risk": "仅用于测试，不募集资金，无真实资产或发行计划，日期为模拟值。",
+      "network": "Testnet",
+      "launchDate": "2027-02-15",
+      "category": "DeFi",
+      "logo": "",
+      "whitepaper": "",
+      "source": {
+        "issue": 3,
+        "sha256": "f5cd0685200cb23d3586078222e0d7f396f293b0700c33dcd7ff129e9dba01d9"
+      }
     }
   ],
   "applications": [
     {
       "issue": 3,
-      "status": "Approved",
       "symbol": "ZZCOMPASS",
-      "pr": 4
+      "status": "Registered"
     },
     {
       "issue": 1,
