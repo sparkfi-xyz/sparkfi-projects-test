@@ -21,6 +21,11 @@
   ],
   "applications": [
     {
+      "issue": 3,
+      "status": "Submitted",
+      "symbol": "ZZCOMPASS"
+    },
+    {
       "issue": 1,
       "symbol": "ZZBEACON",
       "status": "Registered"
