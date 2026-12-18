@@ -1,0 +1,16 @@
+{
+  "name": "SparkFi Proof · Test Only",
+  "symbol": "ZZPROOF",
+  "description": "仅在 Testnet 验收原钱包二次签名、人工审核和目录同步，不发起交易。",
+  "website": "",
+  "risk": "测试数据，无真实资产，不发行代币。",
+  "network": "Testnet",
+  "launchDate": "",
+  "category": "Infrastructure",
+  "logo": "",
+  "whitepaper": "",
+  "source": {
+    "issue": 11,
+    "sha256": "5fcd7fb4923f37ca7a83702b21008814a949896f6e99fba4651f9dcc80b260cf"
+  }
+}
