@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "679749f0853e6bc887f0e6901fc0b96009691eb1",
+  "revision": "85915d19b98eb9aba0fcedbf69d22f60e6ca498c",
   "projects": [
     {
       "name": "SparkFi Beacon · Test Only",
@@ -36,6 +36,11 @@
     }
   ],
   "applications": [
+    {
+      "issue": 5,
+      "status": "Submitted",
+      "symbol": "ZZRELAY"
+    },
     {
       "issue": 3,
       "symbol": "ZZCOMPASS",
