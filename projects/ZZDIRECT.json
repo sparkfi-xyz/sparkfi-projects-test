@@ -1,0 +1,16 @@
+{
+  "name": "SparkFi Studio · Direct Test",
+  "symbol": "ZZDIRECT",
+  "description": "仅在 Testnet 验收 SparkFi 站内提交、审核意见回传、原申请补件和项目展示。",
+  "website": "",
+  "risk": "仅用于测试，不募集资金，无真实资产。",
+  "network": "Testnet",
+  "launchDate": "",
+  "category": "DeFi",
+  "logo": "",
+  "whitepaper": "",
+  "source": {
+    "issue": 7,
+    "sha256": "b0d93bd9c52b28b0309713c6ec5d1a097cc7890885f630cb86fe3286c7e6f0d3"
+  }
+}
