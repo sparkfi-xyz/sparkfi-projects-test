@@ -1,0 +1,61 @@
+name: Application intake
+on:
+  push:
+    branches: [main]
+    paths: ['projects/*.json', 'scripts/board.mjs', 'scripts/fields.mjs', '.github/workflows/intake.yml']
+  schedule:
+    - cron: '21 2 * * *'
+  issues:
+    types: [opened, edited, reopened, assigned, unassigned, labeled, unlabeled, closed]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Application issue number or all
+        required: true
+        type: string
+permissions:
+  contents: read
+  issues: read
+concurrency:
+  group: intake-${{ github.event.issue.number || inputs.issue || 'all' }}
+  cancel-in-progress: true
+jobs:
+  intake:
+    if: github.repository == 'sparkfi-xyz/sparkfi-projects-test' && github.ref == 'refs/heads/main' && (github.event_name != 'issues' || startsWith(github.event.issue.title, '[Project]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ISSUE: ${{ github.event.issue.number || inputs.issue || 'all' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Validate application
+        if: env.ISSUE != 'all'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$ISSUE" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" | node --input-type=module -e '
+            import {parseIssue} from "./scripts/registry.mjs"
+            import {readFileSync} from "node:fs"
+            const issue=JSON.parse(readFileSync(0))
+            if(issue.state==="open"){
+              try {console.log("Valid application",parseIssue(issue).symbol)}
+              catch {console.error("::error::Invalid application. Check the form fields, confirmation and title.");process.exit(1)}
+            }'
+      - name: Sync private board and verify fields
+        if: always() && !cancelled()
+        env:
+          GH_TOKEN: ${{ secrets.TEST_REGISTRY_PROJECT_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::warning::Test board sync skipped, dedicated project credential not configured."
+            echo 'Board sync skipped. No readback performed.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          set -euo pipefail
+          if [[ "$ISSUE" == all ]]; then node scripts/board.mjs setup; fi
+          node scripts/board.mjs sync "$ISSUE"
