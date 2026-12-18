@@ -101,6 +101,11 @@
   ],
   "applications": [
     {
+      "issue": 13,
+      "status": "Submitted",
+      "symbol": "ZZUNISAT"
+    },
+    {
       "issue": 11,
       "symbol": "ZZPROOF",
       "status": "Registered"
