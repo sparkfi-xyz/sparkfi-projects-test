@@ -1,0 +1,16 @@
+{
+  "name": "SparkFi Relay · Test Only",
+  "symbol": "ZZRELAY",
+  "description": "测试看板 #2 的字段回填与审核状态同步验收。",
+  "website": "",
+  "risk": "仅用于测试，不募集资金，无真实资产，日期为模拟值。",
+  "network": "Testnet",
+  "launchDate": "2027-03-21",
+  "category": "Infrastructure",
+  "logo": "",
+  "whitepaper": "",
+  "source": {
+    "issue": 5,
+    "sha256": "17767bde07a561893a10ce1f38e65f8c53b089141780ec5a9d3ca62a1494d961"
+  }
+}
