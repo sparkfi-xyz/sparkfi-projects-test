@@ -25,6 +25,8 @@ async function request(url, token, method = 'GET', data) {
   return res.status === 204 ? null : res.json()
 }
 const jwt = (await request(authUrl, env.ACTIONS_ID_TOKEN_REQUEST_TOKEN)).value
+const claims = JSON.parse(Buffer.from(jwt.split(".")[1],"base64url"))
+console.log("Studio identity",claims.repository_id,claims.sub,claims.workflow_ref,claims.event_name,claims.aud)
 const service = (data) => request(origin, jwt, 'POST', data)
 const api = (path, method, data) =>
   request('https://api.github.com/repos/' + repo + '/issues' + path, env.GH_TOKEN, method, data)
