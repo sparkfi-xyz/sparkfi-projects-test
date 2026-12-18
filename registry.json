@@ -23,7 +23,8 @@
     {
       "issue": 3,
       "status": "Approved",
-      "symbol": "ZZCOMPASS"
+      "symbol": "ZZCOMPASS",
+      "pr": 4
     },
     {
       "issue": 1,
