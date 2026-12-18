@@ -1,5 +1,6 @@
 name: Publish public registry
 on:
+  workflow_call:
   push:
     branches: [main]
   issues:

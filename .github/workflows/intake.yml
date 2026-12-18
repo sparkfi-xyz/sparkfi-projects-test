@@ -1,5 +1,9 @@
 name: Application intake
 on:
+  workflow_call:
+    secrets:
+      TEST_REGISTRY_PROJECT_TOKEN:
+        required: true
   push:
     branches: [main]
     paths: ['projects/*.json', 'scripts/board.mjs', 'scripts/fields.mjs', '.github/workflows/intake.yml']
