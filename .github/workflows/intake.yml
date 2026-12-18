@@ -52,9 +52,9 @@ jobs:
           GH_TOKEN: ${{ secrets.TEST_REGISTRY_PROJECT_TOKEN }}
         run: |
           if [[ -z "$GH_TOKEN" ]]; then
-            echo "::warning::Test board sync skipped, dedicated project credential not configured."
+            echo "::error::Missing dedicated test board credential."
             echo 'Board sync skipped. No readback performed.' >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            exit 1
           fi
           set -euo pipefail
           if [[ "$ISSUE" == all ]]; then node scripts/board.mjs setup; fi
