@@ -6,7 +6,8 @@
     {
       "issue": 1,
       "status": "Approved",
-      "symbol": "ZZBEACON"
+      "symbol": "ZZBEACON",
+      "pr": 2
     }
   ]
 }
