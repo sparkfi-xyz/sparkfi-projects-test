@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "85915d19b98eb9aba0fcedbf69d22f60e6ca498c",
+  "revision": "b2ad28fcddfea1637eeaaf77aaa49ddf2ee88816",
   "projects": [
     {
       "name": "SparkFi Beacon · Test Only",
@@ -33,14 +33,29 @@
         "issue": 3,
         "sha256": "f5cd0685200cb23d3586078222e0d7f396f293b0700c33dcd7ff129e9dba01d9"
       }
+    },
+    {
+      "name": "SparkFi Relay · Test Only",
+      "symbol": "ZZRELAY",
+      "description": "测试看板 #2 的字段回填与审核状态同步验收。",
+      "website": "",
+      "risk": "仅用于测试，不募集资金，无真实资产，日期为模拟值。",
+      "network": "Testnet",
+      "launchDate": "2027-03-21",
+      "category": "Infrastructure",
+      "logo": "",
+      "whitepaper": "",
+      "source": {
+        "issue": 5,
+        "sha256": "17767bde07a561893a10ce1f38e65f8c53b089141780ec5a9d3ca62a1494d961"
+      }
     }
   ],
   "applications": [
     {
       "issue": 5,
-      "status": "Approved",
       "symbol": "ZZRELAY",
-      "pr": 6
+      "status": "Registered"
     },
     {
       "issue": 3,
