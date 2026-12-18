@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "d59b0d57a6eb22c117842b5b7fc2191ae36e894b",
+  "revision": "a452f8af9ba3faf87670f6e8acdbd78268e11ab9",
   "projects": [
     {
       "name": "SparkFi Beacon · Test Only",
@@ -35,6 +35,22 @@
       }
     },
     {
+      "name": "SparkFi Studio · Direct Test",
+      "symbol": "ZZDIRECT",
+      "description": "仅在 Testnet 验收 SparkFi 站内提交、审核意见回传、原申请补件和项目展示。",
+      "website": "",
+      "risk": "仅用于测试，不募集资金，无真实资产。",
+      "network": "Testnet",
+      "launchDate": "",
+      "category": "DeFi",
+      "logo": "",
+      "whitepaper": "",
+      "source": {
+        "issue": 7,
+        "sha256": "b0d93bd9c52b28b0309713c6ec5d1a097cc7890885f630cb86fe3286c7e6f0d3"
+      }
+    },
+    {
       "name": "SparkFi Relay · Test Only",
       "symbol": "ZZRELAY",
       "description": "测试看板 #2 的字段回填与审核状态同步验收。",
@@ -54,9 +70,8 @@
   "applications": [
     {
       "issue": 7,
-      "status": "Approved",
       "symbol": "ZZDIRECT",
-      "pr": 8
+      "status": "Registered"
     },
     {
       "issue": 5,
