@@ -1,3 +1,8 @@
+export function validPrograms(value) {
+  return typeof value === 'string' && value.length > 0 &&
+    ['fixed', 'genesis', 'mining'].filter(id => value.split(',').includes(id)).join(',') === value
+}
+
 const fields = {
   'Project name / 项目名称': 'name',
   'Symbol / 代币代码': 'symbol',
@@ -10,6 +15,7 @@ const fields = {
   'Launch date / 计划上线日期': 'launchDate',
   'Risks / 风险披露': 'risk',
   'Issuance plan / 发行计划': 'plan',
+  'SparkFi programs / 申请项目': 'programs',
   'Confirmation / 确认': 'consent',
 }
 
@@ -26,7 +32,7 @@ export function parseForm(body) {
     values[fields[label]] = value === '_No response_' ? '' : value
   }
   for (const key of Object.values(fields)) {
-    if (!['network', 'launchDate', 'plan'].includes(key) && !Object.hasOwn(values, key))
+    if (!['network', 'launchDate', 'plan', 'programs'].includes(key) && !Object.hasOwn(values, key))
       throw new Error('Incomplete form')
   }
   if (values.network === 'Undecided') values.network = ''
@@ -39,6 +45,7 @@ export function parseForm(body) {
     throw new Error('Invalid date')
   if (values.consent !== '- [x] I confirm accuracy and consent to publication / 确认资料真实并同意公开')
     throw new Error('Confirmation required')
+  if (Object.hasOwn(values, 'programs') && !validPrograms(values.programs)) throw new Error('Invalid SparkFi programs')
   delete values.consent
   if (!['DeFi', 'Infrastructure', 'AI', 'Gaming', 'Social', 'NFT', 'Other'].includes(values.category))
     throw new Error('Unknown category')

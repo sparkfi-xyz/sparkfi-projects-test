@@ -29,6 +29,7 @@ export function parseIssue(issue) {
       validatePlan(data.plan, data.symbol)
       limits.plan = 1024
     }
+    if (Object.hasOwn(data, 'programs')) limits.programs = 20
     if (Object.hasOwn(data, 'network')) limits.network = 12
     if (Object.hasOwn(data, 'launchDate')) limits.launchDate = 10
     Object.assign(limits, { category: 32, logo: 200, whitepaper: 200 })
