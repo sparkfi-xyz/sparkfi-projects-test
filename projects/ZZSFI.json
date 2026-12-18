@@ -1,0 +1,17 @@
+{
+  "name": "SparkFi Public Chain · Test Only",
+  "symbol": "ZZSFI",
+  "description": "FullOn public testnet only. Issuer sfissuer, team sfteam, SparkFi test contracts. Genesis lot 10 tokens, floor 10 test BTC sats per lot. Voucher VZSFI. Vesting in 3 accelerated 60-second steps. No real funds.",
+  "website": "https://test.sparkfi.xyz/",
+  "risk": "Test tokens have no monetary value. Isolated from production. 80% of each Genesis withdrawal is burned for vouchers. No Bitcoin mainnet custody or redemption.",
+  "plan": "{\"total\":\"1000\",\"sale\":\"200\",\"rewards\":\"700\",\"team\":\"100\",\"opens\":\"2026-12-18T12:27Z\",\"closes\":\"2026-12-18T12:32Z\",\"floor\":\"1\",\"minRaise\":\"10\",\"cap\":\"150\",\"voucher\":\"VZSFI\",\"burn\":\"80\",\"interval\":\"1\",\"emission\":\"10\",\"periods\":\"3\",\"stages\":\"2\",\"cliff\":\"0\",\"months\":\"3\"}",
+  "network": "Testnet",
+  "launchDate": "2026-12-18",
+  "category": "DeFi",
+  "logo": "",
+  "whitepaper": "",
+  "source": {
+    "issue": 15,
+    "sha256": "9fc19732443558232a508b74976699183b9db47623b94cf64bcb45e40ae9577a"
+  }
+}
