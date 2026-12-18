@@ -69,6 +69,11 @@
   ],
   "applications": [
     {
+      "issue": 9,
+      "status": "Submitted",
+      "symbol": "ZZPULSE"
+    },
+    {
       "issue": 7,
       "symbol": "ZZDIRECT",
       "status": "Registered"
