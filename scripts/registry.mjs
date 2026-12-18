@@ -1,3 +1,4 @@
+import { validatePlan } from './plan.mjs'
 import { parseForm } from './form.mjs'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -18,7 +19,16 @@ export function parseIssue(issue) {
   if (form) {
     requireValid(!blocks.length, 'Ambiguous form')
     // Strip only the exact public Studio receipt footer. Hash the entire original snapshot below.
-    data = parseForm(issue.body.replace(/\r?\n\r?\nSubmitted via SparkFi Studio · [0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12} · v[1-9]\d*$/, ''))
+    data = parseForm(
+      issue.body.replace(
+        /\r?\n\r?\nSubmitted via SparkFi Studio · [0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12} · v[1-9]\d*$/,
+        '',
+      ),
+    )
+    if (Object.hasOwn(data, 'plan')) {
+      validatePlan(data.plan, data.symbol)
+      limits.plan = 1024
+    }
     if (Object.hasOwn(data, 'network')) limits.network = 12
     if (Object.hasOwn(data, 'launchDate')) limits.launchDate = 10
     Object.assign(limits, { category: 32, logo: 200, whitepaper: 200 })

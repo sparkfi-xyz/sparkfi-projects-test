@@ -1,12 +1,14 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, lstatSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { validatePlan } from './plan.mjs'
 import { projectFields } from './fields.mjs'
 
 const repo = 'sparkfi-xyz/sparkfi-projects-test'
 const positive = (n) => Number.isSafeInteger(n) && n > 0
 const lengths = {
   name: 80,
+  plan: 1024,
   symbol: 10,
   description: 500,
   risk: 500,
@@ -45,6 +47,7 @@ function validate(p, file) {
       if (url.protocol !== 'https:' || url.password || url.username || /\s/.test(value)) invalid()
     }
   }
+  if (Object.hasOwn(p, 'plan')) validatePlan(p.plan, p.symbol)
   if (p.network && !['Testnet', 'Mainnet'].includes(p.network)) invalid()
   if (p.launchDate && new Date(p.launchDate).toISOString().slice(0, 10) !== p.launchDate) invalid()
 }

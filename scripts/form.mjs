@@ -9,6 +9,7 @@ const fields = {
   'Network / 目标网络': 'network',
   'Launch date / 计划上线日期': 'launchDate',
   'Risks / 风险披露': 'risk',
+  'Issuance plan / 发行计划': 'plan',
   'Confirmation / 确认': 'consent',
 }
 
@@ -25,7 +26,7 @@ export function parseForm(body) {
     values[fields[label]] = value === '_No response_' ? '' : value
   }
   for (const key of Object.values(fields)) {
-    if (!['network', 'launchDate'].includes(key) && !Object.hasOwn(values, key))
+    if (!['network', 'launchDate', 'plan'].includes(key) && !Object.hasOwn(values, key))
       throw new Error('Incomplete form')
   }
   if (values.network === 'Undecided') values.network = ''
