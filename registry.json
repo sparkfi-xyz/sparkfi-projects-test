@@ -1,13 +1,29 @@
 {
   "schema": 1,
-  "revision": "57f8b745be8f22b57a56c7a1b47b7f0681d9a765",
-  "projects": [],
+  "revision": "2e44d2e8b69c3bc4d021b00b26631d0690bbd7ac",
+  "projects": [
+    {
+      "name": "SparkFi Beacon · Test Only",
+      "symbol": "ZZBEACON",
+      "description": "仅用于 SparkFi 测试站的申请、审核、入库及目录展示验收。",
+      "website": "https://test.sparkfi.xyz/",
+      "risk": "测试数据，无真实资产，不发行代币，不募集资金。",
+      "network": "Testnet",
+      "launchDate": "",
+      "category": "DeFi",
+      "logo": "",
+      "whitepaper": "",
+      "source": {
+        "issue": 1,
+        "sha256": "f5719e57d34a6e790aca4eec21c5d8a3558ec5020d72e32c2af425f9611ba349"
+      }
+    }
+  ],
   "applications": [
     {
       "issue": 1,
-      "status": "Approved",
       "symbol": "ZZBEACON",
-      "pr": 2
+      "status": "Registered"
     }
   ]
 }
