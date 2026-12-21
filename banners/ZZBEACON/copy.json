@@ -1,0 +1,31 @@
+{
+  "project": "ZZBEACON",
+  "imageHash": "ca5ba8b734a9782fed7a0e3fc15cdad8492052f6c638de896fe1f4b62d773a76",
+  "copy": {
+    "zh": {
+      "title": "Beacon · 示例",
+      "text": "探索闪电支付的测试场景",
+      "intro": "Beacon 是闪电支付演示项目。以街角小店收款为例，展示如何创建收款请求、确认到账和按日对账。仅用于测试，不接受真实付款。"
+    },
+    "en": {
+      "title": "Beacon · Demo",
+      "text": "Explore Lightning payments on testnet",
+      "intro": "Beacon demonstrates Lightning payments for small shops. Follow a payment request from checkout to confirmation and daily reconciliation. This demo does not accept real payments."
+    },
+    "zh-TW": {
+      "title": "Beacon · 範例",
+      "text": "探索閃電支付的測試場景",
+      "intro": "Beacon 是閃電支付示範專案。以小店收款為例，展示建立收款請求、確認到帳和每日對帳的流程。僅供測試，不接受真實付款。"
+    },
+    "ko": {
+      "title": "Beacon · 예시",
+      "text": "테스트넷에서 라이트닝 결제 살펴보기",
+      "intro": "Beacon은 소규모 상점의 라이트닝 결제 예시입니다. 결제 요청부터 입금 확인과 일일 정산까지 소개합니다. 실제 결제는 받지 않습니다."
+    },
+    "ja": {
+      "title": "Beacon · サンプル",
+      "text": "テストネットでライトニング決済を体験",
+      "intro": "Beacon は小さな店舗向けのライトニング決済のデモです。支払いのリクエストから入金確認、日次の照合までを紹介します。実際の支払いは受け付けません。"
+    }
+  }
+}
