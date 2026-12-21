@@ -1,0 +1,26 @@
+{
+  "project": "ZZBEACON",
+  "imageHash": "ca5ba8b734a9782fed7a0e3fc15cdad8492052f6c638de896fe1f4b62d773a76",
+  "copy": {
+    "zh": {
+      "title": "Beacon · 示例",
+      "text": "探索闪电支付的测试场景"
+    },
+    "en": {
+      "title": "Beacon · Demo",
+      "text": "Explore Lightning payments on testnet"
+    },
+    "zh-TW": {
+      "title": "Beacon · 範例",
+      "text": "探索閃電支付的測試場景"
+    },
+    "ko": {
+      "title": "Beacon · 예시",
+      "text": "테스트넷에서 라이트닝 결제 살펴보기"
+    },
+    "ja": {
+      "title": "Beacon · サンプル",
+      "text": "テストネットでライトニング決済を体験"
+    }
+  }
+}

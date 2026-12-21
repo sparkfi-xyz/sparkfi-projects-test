@@ -1,0 +1,26 @@
+{
+  "project": "ZZCOMPASS",
+  "imageHash": "c3dfedf1a74bf7a740c5c60d2266f22ac5cee6f652fc998e4f44a8119af53587",
+  "copy": {
+    "zh": {
+      "title": "Compass · 示例",
+      "text": "发现 Spark 测试项目"
+    },
+    "en": {
+      "title": "Compass · Demo",
+      "text": "Discover Spark test projects"
+    },
+    "zh-TW": {
+      "title": "Compass · 範例",
+      "text": "探索 Spark 測試專案"
+    },
+    "ko": {
+      "title": "Compass · 예시",
+      "text": "Spark 테스트 프로젝트 둘러보기"
+    },
+    "ja": {
+      "title": "Compass · サンプル",
+      "text": "Spark テストプロジェクトを探す"
+    }
+  }
+}
