@@ -1,5 +1,5 @@
 // Canonical, signed and publicly reviewable. Amounts are whole tokens and integer sats.
-export const planFields = {
+const legacyFields = {
   total: '供应预算',
   sale: 'Genesis 发行量',
   rewards: '挖矿奖励预算',
@@ -18,6 +18,7 @@ export const planFields = {
   cliff: '等待月数',
   months: '释放月数',
 }
+export const planFields = Object.fromEntries(Object.entries(legacyFields).filter(([k]) => !['burn','voucher'].includes(k)))
 export function validatePlan(serialized, symbol) {
   const fail = () => {
     throw Error('请检查发行预算、时间和奖励参数。')
@@ -29,9 +30,12 @@ export function validatePlan(serialized, symbol) {
   } catch {
     fail()
   }
-  if (!p || typeof p !== 'object' || Object.keys(p).length !== Object.keys(planFields).length) fail()
+  // Preserve canonical historical signatures without requesting obsolete inputs.
+  const legacy = p && 'object' === typeof p && 'voucher' in p
+  const fields = legacy ? legacyFields : planFields
+  if (!p || typeof p !== 'object' || Object.keys(p).length !== Object.keys(fields).length) fail()
   const normalized = {}
-  for (const key of Object.keys(planFields)) {
+  for (const key of Object.keys(fields)) {
     const v = p[key]
     if (typeof v !== 'string') fail()
     normalized[key] = v
@@ -54,7 +58,7 @@ export function validatePlan(serialized, symbol) {
     total > 2100000000n ||
     sale + budget + BigInt(p.team) !== total ||
     BigInt(p.cap) > sale ||
-    p.burn !== '80' ||
+    (legacy && p.burn !== '80') ||
     p.opens >= p.closes ||
     BigInt(p.floor) * sale > 4611686018427387903n ||
     BigInt(p.minRaise) > 4611686018427387903n ||
