@@ -4,23 +4,28 @@
   "copy": {
     "zh": {
       "title": "Compass · 示例",
-      "text": "发现 Spark 测试项目"
+      "text": "发现 Spark 测试项目",
+      "intro": "Compass 是 Spark 项目导航示例。通过项目分类、上架进度和风险说明，帮助用户了解一个项目从申请到入库的过程。仅展示测试数据。"
     },
     "en": {
       "title": "Compass · Demo",
-      "text": "Discover Spark test projects"
+      "text": "Discover Spark test projects",
+      "intro": "Compass is a demo directory for Spark projects. Explore project categories, listing milestones and risk disclosures to see how an application becomes a registry entry. All data is for testing."
     },
     "zh-TW": {
       "title": "Compass · 範例",
-      "text": "探索 Spark 測試專案"
+      "text": "探索 Spark 測試專案",
+      "intro": "Compass 是 Spark 專案導覽範例。透過專案分類、上架進度和風險說明，了解從申請到收錄的流程。僅展示測試資料。"
     },
     "ko": {
       "title": "Compass · 예시",
-      "text": "Spark 테스트 프로젝트 둘러보기"
+      "text": "Spark 테스트 프로젝트 둘러보기",
+      "intro": "Compass는 Spark 프로젝트 탐색 예시입니다. 분류, 등록 단계와 위험 고지를 통해 신청부터 등록까지 살펴봅니다. 테스트 데이터만 표시합니다."
     },
     "ja": {
       "title": "Compass · サンプル",
-      "text": "Spark テストプロジェクトを探す"
+      "text": "Spark テストプロジェクトを探す",
+      "intro": "Compass は Spark プロジェクトを探すためのデモです。分類、掲載状況、リスク情報を通じて申請から登録までの流れを紹介します。テストデータのみを表示します。"
     }
   }
 }
