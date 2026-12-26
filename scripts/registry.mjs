@@ -73,20 +73,36 @@ export function prepareProfileUpdate(issue, directory) {
     issue.labels?.some(label => label.name === 'approved') &&
     !issue.labels.some(label => ['changes-requested','rejected'].includes(label.name)), 'Expected an approved Studio profile update')
   const data=JSON.parse(issue.body)
-  requireValid(Object.keys(data).sort().join() === 'base,description,name,request,symbol' &&
+  const limits={name:80,description:500,risk:500,launchDate:10,category:32,website:200,whitepaper:200,logo:200}
+  const fields=Object.keys(limits)
+  const keys=Object.keys(data).sort().join()
+  requireValid((keys==='base,description,name,request,symbol' ||
+    keys===['base','request','symbol',...fields].sort().join()) &&
     data.symbol==='HGENQA' && /^[a-f0-9-]{36}$/.test(data.request), 'Unexpected profile fields')
-  for(const [key,limit] of Object.entries({name:80,description:500})){
+  const changes={}
+  for(const key of fields.filter(key=>Object.hasOwn(data,key))){
     const value=data[key]
-    requireValid(typeof value==='string' && value.length>0 && value.length<=limit && value===value.trim() &&
+    requireValid(typeof value==='string' && value.length<=limits[key] && value===value.trim() &&
+      (!['name','description','risk'].includes(key) || value.length>0) &&
       !/[\x00-\x1f\x7f\u2028-\u202e\u2066-\u2069@<>`]/u.test(value),'Invalid '+key)
+    if(key==='category')requireValid(['DeFi','Infrastructure','AI','Gaming','Social','NFT','Other'].includes(value),'Invalid category')
+    if(key==='launchDate' && value)
+      requireValid(/^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) &&
+        new Date(value).toISOString().slice(0,10)===value,'Invalid launch date')
+    if(['website','whitepaper','logo'].includes(key) && value){
+      requireValid(URL.canParse(value) && !/\s/.test(value),'Invalid '+key)
+      const url=new URL(value)
+      requireValid(url.protocol==='https:' && !url.username && !url.password,'Invalid '+key)
+    }
+    changes[key]=value
   }
   const file=join(directory,'HGENQA.json')
   const prior=JSON.parse(readFileSync(file,'utf8'))
   const base=prior.update?.sha256 ?? prior.source?.sha256
   requireValid(prior.source?.issue===21 && prior.network==='Testnet' && prior.symbol==='HGENQA' &&
     /^[a-f0-9]{64}$/.test(base) && base===data.base, 'Stale or unrelated profile update')
-  requireValid(data.name!==prior.name || data.description!==prior.description,'Profile has not changed')
-  const project={...prior,name:data.name,description:data.description,
+  requireValid(Object.entries(changes).some(([key,value])=>value!==(prior[key]??'')),'Profile has not changed')
+  const project={...prior,...changes,
     update:{issue:issue.number,sha256:createHash('sha256').update(issue.body).digest('hex')}}
   writeFileSync(file,JSON.stringify(project,null,2)+'\n')
   return project

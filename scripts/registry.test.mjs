@@ -172,4 +172,17 @@ test('approved profile updates preserve original listing, asset and other metada
   assert.deepEqual(record,{...previous,name:data.name,description:data.description})
   assert.equal(update.issue,23)
   assert.throws(()=>prepareProfileUpdate(issue,dir),/Stale/)
+  const full={...data,base:update.sha256,risk:'Test only on FullOn Testnet',launchDate:'2027-01-31',
+    category:'Infrastructure',website:'https://example.org/',whitepaper:'https://example.org/paper',logo:''}
+  const edit=(fields={})=>({...issue,number:24,body:JSON.stringify({...full,...fields})})
+  assert.throws(()=>prepareProfileUpdate(edit({launchDate:'2027-02-30'}),dir),/launch date/)
+  assert.throws(()=>prepareProfileUpdate(edit({website:'http://example.org'}),dir),/website/)
+  assert.throws(()=>prepareProfileUpdate(edit({risk:''}),dir),/risk/)
+  assert.throws(()=>prepareProfileUpdate(edit({network:'Mainnet'}),dir),/fields/)
+  const expanded=prepareProfileUpdate(edit(),dir)
+  assert.equal(expanded.risk,full.risk)
+  assert.equal(expanded.launchDate,full.launchDate)
+  assert.equal(expanded.website,full.website)
+  assert.equal(expanded.network,'Testnet')
+  assert.deepEqual(expanded.source,source)
 })
