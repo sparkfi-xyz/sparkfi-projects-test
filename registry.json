@@ -136,7 +136,8 @@
     {
       "issue": 21,
       "status": "Approved",
-      "symbol": "HGENQA"
+      "symbol": "HGENQA",
+      "pr": 22
     },
     {
       "issue": 17,
