@@ -1,0 +1,16 @@
+{
+  "name": "HuFu Genesis QA",
+  "symbol": "HGENQA",
+  "description": "Independent test issuance for the BTCInn Studio workflow on Spark Regtest and FullOn Testnet.",
+  "website": "",
+  "risk": "Test assets only. No claim on mainnet assets or funds.",
+  "network": "Testnet",
+  "launchDate": "",
+  "category": "Other",
+  "logo": "",
+  "whitepaper": "",
+  "source": {
+    "issue": 21,
+    "sha256": "c40683f9dccd2df8352d38dc66f785dd1e00002d114720b3e34eeb7326d55af5"
+  }
+}
