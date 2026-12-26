@@ -33,10 +33,13 @@ function validate(p, file) {
     Object.keys(p.source).length !== 2
   )
     invalid()
+  if (Object.hasOwn(p,'update') && (p.symbol!=='HGENQA' || p.source.issue!==21 ||
+    !positive(p.update?.issue) || !/^[a-f0-9]{64}$/.test(p.update.sha256) ||
+    Object.keys(p.update).length!==2)) invalid()
   if (!/^[A-Z][A-Z0-9]{1,9}$/.test(p.symbol) || file !== p.symbol + '.json') invalid()
   for (const key of ['name', 'description', 'risk']) if (!p[key]?.trim()) invalid()
   for (const [key, value] of Object.entries(p)) {
-    if (key === 'source') continue
+    if (key === 'source' || key === 'update') continue
     if (
       !Object.hasOwn(lengths, key) ||
       typeof value !== 'string' ||

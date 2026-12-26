@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, existsSync, cpSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { prepare } from './registry.mjs'
+import { prepare, prepareProfileUpdate } from './registry.mjs'
 import assert from 'node:assert/strict'
 
 const [number, sha] = process.argv.slice(2)
@@ -16,17 +16,19 @@ assert.equal(pr.base.ref, 'main')
 assert.equal(pr.head.sha, sha)
 assert.equal(pr.changed_files, 1)
 const [file] = api('pulls/' + number + '/files')
-assert.equal(file.status, 'added')
+assert.ok(['added','modified'].includes(file.status))
 assert.match(file.filename, /^projects\/[A-Z][A-Z0-9]{1,9}\.json$/)
 const blob = api('git/blobs/' + file.sha)
 assert.ok(blob.size < 32768)
 const raw = Buffer.from(blob.content, 'base64').toString('utf8')
-const issue = JSON.parse(raw).source.issue
+const candidate=JSON.parse(raw)
+const updating=file.status==='modified'
+const issue=updating ? candidate.update?.issue : candidate.source.issue
 assert.ok(Number.isSafeInteger(issue) && issue > 0)
 const dir = mkdtempSync(join(tmpdir(), 'registry-review-'))
 try {
   if (existsSync('projects')) cpSync('projects', dir, { recursive: true })
-  const project = prepare(api('issues/' + issue), dir)
+  const project = (updating ? prepareProfileUpdate : prepare)(api('issues/' + issue), dir)
   const expected = readFileSync(join(dir, project.symbol + '.json'), 'utf8')
   assert.equal(file.filename, 'projects/' + project.symbol + '.json')
   if (raw !== expected) throw new Error('Stale or altered snapshot. Review the current issue again.')

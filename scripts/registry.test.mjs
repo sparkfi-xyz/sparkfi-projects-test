@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync, readFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { parseIssue, prepare } from './registry.mjs'
+import { parseIssue, prepare, prepareProfileUpdate } from './registry.mjs'
 
 const project = {
   name: '示例',
@@ -153,4 +153,23 @@ test('maps review lifecycle and protects private reviewer decisions', () => {
   assert.equal(stored.Version, record.source.sha256.slice(0, 12))
   assert.throws(() => parseIssue({ ...issue, body: body.replace('2027-01-02', '2027-02-29') }))
   assert.throws(() => parseIssue({ ...issue, body: body.replace('Testnet', 'fake') }))
+})
+
+test('approved profile updates preserve original listing, asset and other metadata', t=>{
+  const dir=mkdtempSync(join(tmpdir(),'studio-profile-review-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const file=join(dir,'HGENQA.json')
+  const source={issue:21,sha256:'a'.repeat(64)}
+  const previous={symbol:'HGENQA',network:'Testnet',name:'Genesis',description:'Test',risk:'Test only',source}
+  writeFileSync(file,JSON.stringify(previous))
+  const data={base:source.sha256,request:'17bfcd0f-dfed-4ccc-b529-0b1ec10bce1c',symbol:'HGENQA',name:'Genesis QA',description:'Updated'}
+  const issue={number:23,state:'open',labels:[{name:'approved'}],user:{login:'sparkfiops'},title:'[Profile Update] HGENQA',body:JSON.stringify(data)}
+  assert.throws(()=>prepareProfileUpdate({...issue,labels:[]},dir),/approved/)
+  assert.throws(()=>prepareProfileUpdate({...issue,user:{login:'other'}},dir),/approved/)
+  assert.throws(()=>prepareProfileUpdate({...issue,body:JSON.stringify({...data,dao:'other'})},dir),/fields/)
+  assert.equal(readFileSync(file,'utf8'),JSON.stringify(previous))
+  const {update,...record}=prepareProfileUpdate(issue,dir)
+  assert.deepEqual(record,{...previous,name:data.name,description:data.description})
+  assert.equal(update.issue,23)
+  assert.throws(()=>prepareProfileUpdate(issue,dir),/Stale/)
 })

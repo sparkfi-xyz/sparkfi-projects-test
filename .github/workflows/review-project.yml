@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.label.name == 'approved' && startsWith(github.event.issue.title, '[Project]')))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.label.name == 'approved' && (startsWith(github.event.issue.title, '[Project]') || startsWith(github.event.issue.title, '[Profile Update]'))))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -40,7 +40,10 @@ jobs:
             level=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$GITHUB_ACTOR/permission" --jq .permission)
             [[ "$level" == admin || "$level" == write || "$level" == maintain ]]
           fi
-          symbol=$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" | node scripts/registry.mjs)
+          issue=$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE")
+          symbol=$(node scripts/registry.mjs <<< "$issue")
+          operation=Register
+          if [[ $(jq -r .title <<< "$issue") == '[Profile Update] HGENQA' ]]; then operation='Update profile for'; fi
           [[ "$symbol" =~ ^[A-Z][A-Z0-9]{1,9}$ ]] || exit 1
           file="projects/$symbol.json"
           version=$(sha256sum "$file" | cut -c1-16)
@@ -62,7 +65,7 @@ jobs:
           if [[ -n "$existing" ]]; then
             url=$existing
           else
-            url=$(gh pr create --base main --head "$branch" --title "Register $symbol (issue #$ISSUE)" \
+            url=$(gh pr create --base main --head "$branch" --title "$operation $symbol (issue #$ISSUE)" \
               --body "Review the public snapshot and verify project ownership before merging. Closes #$ISSUE")
           fi
           echo "$url" >> "$GITHUB_STEP_SUMMARY"

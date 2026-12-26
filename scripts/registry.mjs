@@ -67,6 +67,31 @@ export function parseIssue(issue) {
   return { ...project, source: { issue: issue.number, sha256: digest } }
 }
 
+export function prepareProfileUpdate(issue, directory) {
+  requireValid(issue.state === 'open' && !issue.pull_request && Number.isSafeInteger(issue.number) &&
+    issue.number > 0 && issue.user?.login === 'sparkfiops' && issue.title === '[Profile Update] HGENQA' &&
+    issue.labels?.some(label => label.name === 'approved') &&
+    !issue.labels.some(label => ['changes-requested','rejected'].includes(label.name)), 'Expected an approved Studio profile update')
+  const data=JSON.parse(issue.body)
+  requireValid(Object.keys(data).sort().join() === 'base,description,name,request,symbol' &&
+    data.symbol==='HGENQA' && /^[a-f0-9-]{36}$/.test(data.request), 'Unexpected profile fields')
+  for(const [key,limit] of Object.entries({name:80,description:500})){
+    const value=data[key]
+    requireValid(typeof value==='string' && value.length>0 && value.length<=limit && value===value.trim() &&
+      !/[\x00-\x1f\x7f\u2028-\u202e\u2066-\u2069@<>`]/u.test(value),'Invalid '+key)
+  }
+  const file=join(directory,'HGENQA.json')
+  const prior=JSON.parse(readFileSync(file,'utf8'))
+  const base=prior.update?.sha256 ?? prior.source?.sha256
+  requireValid(prior.source?.issue===21 && prior.network==='Testnet' && prior.symbol==='HGENQA' &&
+    /^[a-f0-9]{64}$/.test(base) && base===data.base, 'Stale or unrelated profile update')
+  requireValid(data.name!==prior.name || data.description!==prior.description,'Profile has not changed')
+  const project={...prior,name:data.name,description:data.description,
+    update:{issue:issue.number,sha256:createHash('sha256').update(issue.body).digest('hex')}}
+  writeFileSync(file,JSON.stringify(project,null,2)+'\n')
+  return project
+}
+
 export function prepare(issue, directory) {
   const project = parseIssue(issue)
   mkdirSync(directory, { recursive: true })
@@ -82,6 +107,7 @@ export function prepare(issue, directory) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const issue = JSON.parse(readFileSync(0, 'utf8'))
-  const project = prepare(issue, 'projects')
+  const project = issue.title.startsWith('[Profile Update]')
+    ? prepareProfileUpdate(issue,'projects') : prepare(issue, 'projects')
   console.log(project.symbol)
 }
