@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "revision": "8605665d90dd21864a7e5e7a318ed047ef2fd902",
+  "revision": "4b10529ca8ffc1aa475b98921193f2a139e289d1",
   "projects": [
+    {
+      "name": "HuFu Genesis QA",
+      "symbol": "HGENQA",
+      "description": "Independent test issuance for the BTCInn Studio workflow on Spark Regtest and FullOn Testnet.",
+      "website": "",
+      "risk": "Test assets only. No claim on mainnet assets or funds.",
+      "network": "Testnet",
+      "launchDate": "",
+      "category": "Other",
+      "logo": "",
+      "whitepaper": "",
+      "source": {
+        "issue": 21,
+        "sha256": "c40683f9dccd2df8352d38dc66f785dd1e00002d114720b3e34eeb7326d55af5"
+      }
+    },
     {
       "name": "SparkFi Beacon · Test Only",
       "symbol": "ZZBEACON",
@@ -135,9 +151,8 @@
   "applications": [
     {
       "issue": 21,
-      "status": "Approved",
       "symbol": "HGENQA",
-      "pr": 22
+      "status": "Registered"
     },
     {
       "issue": 17,
