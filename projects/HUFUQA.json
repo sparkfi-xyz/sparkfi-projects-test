@@ -1,0 +1,16 @@
+{
+  "name": "HuFu Genesis",
+  "symbol": "HUFUQA",
+  "description": "HuFu Genesis 是面向 HuFu 钱包用户的测试标的，用于验证 BTCInn Marketplace 的发行介绍、FullOn 测试网曲线认购和 Space 会员算能包入口。本申请仅公开测试标的资料。",
+  "website": "",
+  "risk": "仅用于 Spark Regtest 和 FullOn Testnet 验收。测试资产不代表主网权益或真实资金。Space 算能包资格和可用数量以测试站实际状态为准。",
+  "network": "Testnet",
+  "launchDate": "",
+  "category": "Other",
+  "logo": "",
+  "whitepaper": "",
+  "source": {
+    "issue": 24,
+    "sha256": "6b66fc118cacab1d489abd961a76ebf2292694d98fea6d4cf6829fd6e7fea2ca"
+  }
+}
