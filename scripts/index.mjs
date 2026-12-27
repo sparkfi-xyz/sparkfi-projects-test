@@ -57,7 +57,28 @@ function validate(p, file) {
   if (p.network && !['Testnet', 'Mainnet'].includes(p.network)) invalid()
   if (p.launchDate && new Date(p.launchDate).toISOString().slice(0, 10) !== p.launchDate) invalid()
 }
-export function generate(files, issues, prs, revision) {
+function marketplaceRecord(project, record) {
+  if (record === undefined) return { status: 'unlisted' }
+  const valid =
+    project.network === 'Testnet' &&
+    record && Object.keys(record).sort().join() === 'assetId,deposit,issuance,source,status' &&
+    Object.keys(record.source ?? {}).sort().join() === 'issue,sha256' &&
+    record.source.issue === project.source.issue && record.source.sha256 === project.source.sha256 &&
+    ['listed', 'unlisted'].includes(record.status) &&
+    ['Spark', 'Lightning'].includes(record.issuance) &&
+    typeof record.assetId === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/.test(record.assetId) &&
+    Object.keys(record.deposit ?? {}).sort().join() === 'contract,sym' &&
+    typeof record.deposit.contract === 'string' && /^[.a-z1-5]{1,12}$/.test(record.deposit.contract) &&
+    typeof record.deposit.sym === 'string' && /^(0|[1-9]|1[0-8]),[A-Z][A-Z0-9]{1,9}$/.test(record.deposit.sym) &&
+    record.deposit.sym.split(',')[1] === project.symbol
+  if (!valid) throw new Error('Invalid Marketplace record: ' + project.symbol)
+  const {status, issuance, assetId, deposit} = record
+  return { status, issuance, assetId, deposit }
+}
+export function generate(files, issues, prs, revision, marketplace = {}) {
+  for (const file of Object.keys(marketplace)) {
+    if (!Object.hasOwn(files, file)) throw new Error('Marketplace record has no project: ' + file)
+  }
   const byId = new Map()
   const projects = Object.keys(files)
     .sort()
@@ -66,7 +87,7 @@ export function generate(files, issues, prs, revision) {
       validate(p, file)
       if (byId.has(p.source.issue)) throw new Error('Duplicate issue')
       byId.set(p.source.issue, p)
-      return p
+      return { ...p, marketplace: marketplaceRecord(p, marketplace[file]) }
     })
   const reviews = new Map()
   for (const pr of prs) {
@@ -118,16 +139,22 @@ function applications() {
         .map((e) => ({ event: 'labeled', label: e.label, created_at: e.createdAt })),
     }))
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+function loadRecords(directory) {
   const files = {}
-  if (existsSync('projects')) {
-    if (!lstatSync('projects').isDirectory()) throw new Error('Invalid directory')
-    for (const f of readdirSync('projects').filter((f) => f.endsWith('.json'))) {
-      if (!lstatSync('projects/' + f).isFile()) throw new Error('Unexpected link')
-      files[f] = JSON.parse(readFileSync('projects/' + f))
+  if (existsSync(directory)) {
+    if (!lstatSync(directory).isDirectory()) throw new Error('Invalid directory')
+    for (const file of readdirSync(directory).filter(f => f.endsWith('.json'))) {
+      const path = directory + '/' + file
+      if (!lstatSync(path).isFile()) throw new Error('Unexpected link')
+      files[file] = JSON.parse(readFileSync(path))
     }
   }
+  return files
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const files = loadRecords('projects')
+  const marketplace = loadRecords('marketplace')
   const prs = gh('api', '--paginate', '--slurp', 'repos/' + repo + '/pulls?state=open&per_page=100').flat()
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-  console.log(JSON.stringify(generate(files, applications(), prs, revision), null, 2))
+  console.log(JSON.stringify(generate(files, applications(), prs, revision, marketplace), null, 2))
 }

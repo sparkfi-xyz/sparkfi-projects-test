@@ -1,0 +1,13 @@
+{
+  "source": {
+    "issue": 21,
+    "sha256": "c40683f9dccd2df8352d38dc66f785dd1e00002d114720b3e34eeb7326d55af5"
+  },
+  "status": "unlisted",
+  "issuance": "Spark",
+  "assetId": "btknrt16xgt8sruhug76j5th4tangra42zl288l6ncx799aeueep77pq28sgzgvyj",
+  "deposit": {
+    "contract": "flon.mtoken",
+    "sym": "0,HGENQA"
+  }
+}

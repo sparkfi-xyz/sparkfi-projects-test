@@ -26,7 +26,7 @@ test('only merged records grant registration, untrusted text is omitted', () => 
   assert.ok(!JSON.stringify(pending).includes(issue.body))
   const approved = generate({ 'ST.json': p }, [{ ...issue, state: 'closed' }], [], 'a')
   assert.equal(approved.applications[0].status, 'Registered')
-  assert.deepEqual(approved.projects, [p])
+  assert.deepEqual(approved.projects, [{...p, marketplace: {status: 'unlisted'}}])
 })
 test('invalid links, extra fields, mismatched paths and duplicate sources block publication', () => {
   for (const data of [
@@ -37,4 +37,22 @@ test('invalid links, extra fields, mismatched paths and duplicate sources block 
   ])
     assert.throws(() => generate({ 'ST.json': { ...p, ...data } }, [], [], 'a'))
   assert.throws(() => generate({ 'ST.json': p, 'XY.json': { ...p, symbol: 'XY' } }, [], [], 'a'))
+})
+
+test('Marketplace approval is separate from project registration and matches the reviewed snapshot', () => {
+  const project = {...p, network:'Testnet'}
+  const files = {'ST.json':project}
+  const listing = {status:'listed', issuance:'Spark', assetId:'btknrt-test', source:p.source,
+    deposit:{contract:'flon.mtoken',sym:'0,ST'}}
+  const result = generate(files, [], [], 'a', {'ST.json':listing})
+  assert.deepEqual(result.projects[0].marketplace, {status:'listed', issuance:'Spark', assetId:'btknrt-test',
+    deposit:{contract:'flon.mtoken',sym:'0,ST'}})
+  assert.equal(generate(files, [], [], 'a', {'ST.json':{...listing,status:'unlisted'}}).projects[0].marketplace.status,'unlisted')
+  assert.throws(()=>generate({}, [], [], 'a', {'ST.json':listing}),/no project/)
+  for (const bad of [
+    {...listing, source:{...p.source,sha256:'a'.repeat(64)}},
+    {...listing, status:true},
+    {...listing, deposit:{...listing.deposit,sym:'0,OTHER'}},
+  ]) assert.throws(()=>generate(files, [], [], 'a', {'ST.json':bad}),/Invalid Marketplace record/)
+  assert.throws(()=>generate({'ST.json':{...project,marketplace:listing}}, [], [], 'a'),/Invalid public record/)
 })
