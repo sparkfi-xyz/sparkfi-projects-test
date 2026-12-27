@@ -15,6 +15,8 @@ const lengths = {
   description: 500,
   risk: 500,
   website: 200,
+  telegram: 200,
+  twitter: 200,
   category: 32,
   logo: 200,
   whitepaper: 200,
@@ -47,7 +49,7 @@ function validate(p, file) {
       /[\u0000-\u0009\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(value)
     )
       invalid()
-    if (value && ['website', 'logo', 'whitepaper'].includes(key)) {
+    if (value && ['website', 'telegram', 'twitter', 'logo', 'whitepaper'].includes(key)) {
       const url = new URL(value)
       if (url.protocol !== 'https:' || url.password || url.username || /\s/.test(value)) invalid()
     }
