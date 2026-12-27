@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "825a3068c3559ac829127b017db20fb0d2db3ec9",
+  "revision": "35faa772dc135419435cd1b9b7284bbe6da6f0b6",
   "projects": [
     {
       "name": "HuFu Genesis QA",
@@ -16,6 +16,15 @@
       "source": {
         "issue": 21,
         "sha256": "c40683f9dccd2df8352d38dc66f785dd1e00002d114720b3e34eeb7326d55af5"
+      },
+      "marketplace": {
+        "status": "unlisted",
+        "issuance": "Spark",
+        "assetId": "btknrt16xgt8sruhug76j5th4tangra42zl288l6ncx799aeueep77pq28sgzgvyj",
+        "deposit": {
+          "contract": "flon.mtoken",
+          "sym": "0,HGENQA"
+        }
       }
     },
     {
@@ -32,6 +41,9 @@
       "source": {
         "issue": 1,
         "sha256": "f5719e57d34a6e790aca4eec21c5d8a3558ec5020d72e32c2af425f9611ba349"
+      },
+      "marketplace": {
+        "status": "unlisted"
       }
     },
     {
@@ -48,6 +60,9 @@
       "source": {
         "issue": 3,
         "sha256": "f5cd0685200cb23d3586078222e0d7f396f293b0700c33dcd7ff129e9dba01d9"
+      },
+      "marketplace": {
+        "status": "unlisted"
       }
     },
     {
@@ -64,6 +79,9 @@
       "source": {
         "issue": 7,
         "sha256": "b0d93bd9c52b28b0309713c6ec5d1a097cc7890885f630cb86fe3286c7e6f0d3"
+      },
+      "marketplace": {
+        "status": "unlisted"
       }
     },
     {
@@ -80,6 +98,9 @@
       "source": {
         "issue": 11,
         "sha256": "5fcd7fb4923f37ca7a83702b21008814a949896f6e99fba4651f9dcc80b260cf"
+      },
+      "marketplace": {
+        "status": "unlisted"
       }
     },
     {
@@ -96,6 +117,9 @@
       "source": {
         "issue": 9,
         "sha256": "4daf57ade3908a0b66d0e96a056f823c03c6b05cee27fa1881589522507ad2c8"
+      },
+      "marketplace": {
+        "status": "unlisted"
       }
     },
     {
@@ -112,6 +136,9 @@
       "source": {
         "issue": 5,
         "sha256": "17767bde07a561893a10ce1f38e65f8c53b089141780ec5a9d3ca62a1494d961"
+      },
+      "marketplace": {
+        "status": "unlisted"
       }
     },
     {
@@ -129,6 +156,9 @@
       "source": {
         "issue": 15,
         "sha256": "9fc19732443558232a508b74976699183b9db47623b94cf64bcb45e40ae9577a"
+      },
+      "marketplace": {
+        "status": "unlisted"
       }
     },
     {
@@ -145,6 +175,9 @@
       "source": {
         "issue": 13,
         "sha256": "ef4422ab7e08e5801138792fc3c5c0a7a6550d13d4f2b6c0d6ed27790b4f5cab"
+      },
+      "marketplace": {
+        "status": "unlisted"
       }
     }
   ],
