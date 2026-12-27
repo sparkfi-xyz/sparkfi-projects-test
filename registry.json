@@ -185,6 +185,11 @@
   ],
   "applications": [
     {
+      "issue": 24,
+      "status": "Approved",
+      "symbol": "HUFUQA"
+    },
+    {
       "issue": 21,
       "symbol": "HGENQA",
       "status": "Registered"
