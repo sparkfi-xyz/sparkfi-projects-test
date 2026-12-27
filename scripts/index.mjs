@@ -57,11 +57,24 @@ function validate(p, file) {
   if (p.network && !['Testnet', 'Mainnet'].includes(p.network)) invalid()
   if (p.launchDate && new Date(p.launchDate).toISOString().slice(0, 10) !== p.launchDate) invalid()
 }
+function validParticipation(value, deposit) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const keys = Object.keys(value)
+  if (!keys.length || keys.some(key => !['powerPackage', 'curve'].includes(key))) return false
+  if (Object.hasOwn(value, 'powerPackage') && !['view', 'purchase'].includes(value.powerPackage)) return false
+  if (!Object.hasOwn(value, 'curve')) return true
+  const curve = value.curve
+  return deposit.contract === 'flon.mtoken' && curve &&
+    Object.keys(curve).sort().join() === 'id,issuer' &&
+    typeof curve.id === 'string' && /^[1-9][0-9]{0,19}$/.test(curve.id) &&
+    BigInt(curve.id) <= 18446744073709551615n &&
+    typeof curve.issuer === 'string' && /^[a-z1-5.]{1,12}$/.test(curve.issuer)
+}
 function marketplaceRecord(project, record) {
   if (record === undefined) return { status: 'unlisted' }
   const valid =
     project.network === 'Testnet' &&
-    record && Object.keys(record).sort().join() === 'assetId,deposit,issuance,source,status' &&
+    record && Object.keys(record).filter(key => key !== 'participation').sort().join() === 'assetId,deposit,issuance,source,status' &&
     Object.keys(record.source ?? {}).sort().join() === 'issue,sha256' &&
     record.source.issue === project.source.issue && record.source.sha256 === project.source.sha256 &&
     ['listed', 'unlisted'].includes(record.status) &&
@@ -70,10 +83,11 @@ function marketplaceRecord(project, record) {
     Object.keys(record.deposit ?? {}).sort().join() === 'contract,sym' &&
     typeof record.deposit.contract === 'string' && /^[.a-z1-5]{1,12}$/.test(record.deposit.contract) &&
     typeof record.deposit.sym === 'string' && /^(0|[1-9]|1[0-8]),[A-Z][A-Z0-9]{1,9}$/.test(record.deposit.sym) &&
-    record.deposit.sym.split(',')[1] === project.symbol
+    record.deposit.sym.split(',')[1] === project.symbol &&
+    (!Object.hasOwn(record, 'participation') || validParticipation(record.participation, record.deposit))
   if (!valid) throw new Error('Invalid Marketplace record: ' + project.symbol)
-  const {status, issuance, assetId, deposit} = record
-  return { status, issuance, assetId, deposit }
+  const {status, issuance, assetId, deposit, participation} = record
+  return { status, issuance, assetId, deposit, ...(participation ? {participation} : {}) }
 }
 export function generate(files, issues, prs, revision, marketplace = {}) {
   for (const file of Object.keys(marketplace)) {

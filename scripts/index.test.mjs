@@ -56,3 +56,20 @@ test('Marketplace approval is separate from project registration and matches the
   ]) assert.throws(()=>generate(files, [], [], 'a', {'ST.json':bad}),/Invalid Marketplace record/)
   assert.throws(()=>generate({'ST.json':{...project,marketplace:listing}}, [], [], 'a'),/Invalid public record/)
 })
+
+test('the reviewed participation projection is independent of TrueDEX and excludes private data', () => {
+  const files = {'ST.json': {...p, network:'Testnet'}}
+  const listing = {status:'listed', issuance:'Spark', assetId:'btknrt-test', source:p.source,
+    deposit:{contract:'flon.mtoken',sym:'0,ST'}}
+  const index = record => generate(files,[],[],'a',{'ST.json':record}).projects[0].marketplace
+  const participation = {powerPackage:'purchase',curve:{id:'610061541',issuer:'tesla'}}
+  assert.deepEqual(index({...listing,participation}).participation,participation)
+  assert.deepEqual(index({...listing,status:'unlisted',participation}).participation,participation)
+  assert.equal(index(listing).participation,undefined)
+  for (const bad of [
+    {powerPackage:'open'},
+    {powerPackage:'view',invite:'PRIVATE'},
+    {curve:{id:'18446744073709551616',issuer:'tesla'}},
+    {curve:{id:'610061541',issuer:'tesla',url:'https://example.com'}},
+  ]) assert.throws(() => index({...listing,participation:bad}),/Invalid Marketplace record/)
+})
