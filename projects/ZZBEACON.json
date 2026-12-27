@@ -3,6 +3,8 @@
   "symbol": "ZZBEACON",
   "description": "仅用于 SparkFi 测试站的申请、审核、入库及目录展示验收。",
   "website": "https://test.sparkfi.xyz/",
+  "telegram": "https://t.me/telegram",
+  "twitter": "https://x.com/x",
   "risk": "测试数据，无真实资产，不发行代币，不募集资金。",
   "network": "Testnet",
   "launchDate": "",
