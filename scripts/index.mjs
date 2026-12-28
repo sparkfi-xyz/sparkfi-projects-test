@@ -76,7 +76,7 @@ function marketplaceRecord(project, record) {
   if (record === undefined) return { status: 'unlisted' }
   const valid =
     project.network === 'Testnet' &&
-    record && Object.keys(record).filter(key => key !== 'participation').sort().join() === 'assetId,deposit,issuance,source,status' &&
+    record && Object.keys(record).filter(key => !['participation','packageOffers'].includes(key)).sort().join() === 'assetId,deposit,issuance,source,status' &&
     Object.keys(record.source ?? {}).sort().join() === 'issue,sha256' &&
     record.source.issue === project.source.issue && record.source.sha256 === project.source.sha256 &&
     ['listed', 'unlisted'].includes(record.status) &&
@@ -86,10 +86,15 @@ function marketplaceRecord(project, record) {
     typeof record.deposit.contract === 'string' && /^[.a-z1-5]{1,12}$/.test(record.deposit.contract) &&
     typeof record.deposit.sym === 'string' && /^(0|[1-9]|1[0-8]),[A-Z][A-Z0-9]{1,9}$/.test(record.deposit.sym) &&
     record.deposit.sym.split(',')[1] === project.symbol &&
-    (!Object.hasOwn(record, 'participation') || validParticipation(record.participation, record.deposit))
+    (!Object.hasOwn(record, 'participation') || validParticipation(record.participation, record.deposit)) &&
+    (!Object.hasOwn(record, 'packageOffers') ||
+      (['view','purchase'].includes(record.participation?.powerPackage) && Array.isArray(record.packageOffers) &&
+        new Set(record.packageOffers).size === record.packageOffers.length &&
+        record.packageOffers.every(id => typeof id === 'string' && /^[1-9][0-9]{0,19}$/.test(id) &&
+          BigInt(id) <= 18446744073709551615n)))
   if (!valid) throw new Error('Invalid Marketplace record: ' + project.symbol)
-  const {status, issuance, assetId, deposit, participation} = record
-  return { status, issuance, assetId, deposit, ...(participation ? {participation} : {}) }
+  const {status, issuance, assetId, deposit, participation, packageOffers} = record
+  return { status, issuance, assetId, deposit, ...(participation ? {participation} : {}), ...(packageOffers ? {packageOffers} : {}) }
 }
 export function generate(files, issues, prs, revision, marketplace = {}) {
   for (const file of Object.keys(marketplace)) {

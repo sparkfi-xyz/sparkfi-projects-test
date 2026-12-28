@@ -66,6 +66,11 @@ test('the reviewed participation projection is independent of TrueDEX and exclud
   assert.deepEqual(index({...listing,participation}).participation,participation)
   assert.deepEqual(index({...listing,status:'unlisted',participation}).participation,participation)
   assert.equal(index(listing).participation,undefined)
+  assert.deepEqual(index({...listing,participation,packageOffers:['7','8']}).packageOffers,['7','8'])
+  for (const packageOffers of [['7','7'],[7],['0'],['18446744073709551616']]) {
+    assert.throws(() => index({...listing,participation,packageOffers}),/Invalid Marketplace record/)
+  }
+  assert.throws(() => index({...listing,packageOffers:['7']}),/Invalid Marketplace record/)
   for (const bad of [
     {powerPackage:'open'},
     {powerPackage:'view',invite:'PRIVATE'},
